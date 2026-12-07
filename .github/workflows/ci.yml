@@ -1,0 +1,39 @@
+name: 节拍对齐回归
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 依赖
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: 造一段 120 BPM 的测试音轨（不依赖任何外部素材）
+        run: python tests/gen_test_audio.py 120 tests/click.wav 12
+
+      - name: 造两段对比较强的测试素材（纯 lavfi 生成，无版权素材）
+        run: |
+          ffmpeg -v error -y -f lavfi -i "smptebars=size=640x360:rate=30" -t 10 -pix_fmt yuv420p tests/pa.mp4
+          ffmpeg -v error -y -f lavfi -i "rgbtestsrc=size=640x360:rate=30" -t 10 -pix_fmt yuv420p tests/pb.mp4
+
+      - name: 构建卡点视频（一拍一镜）
+        run: |
+          python scripts/beat_sync.py build \
+            -m tests/click.wav -c tests/pa.mp4 tests/pb.mp4 \
+            -o tests/out.mp4 --beats-per-cut 1 --size 640x360 --fps 30
+
+      - name: 切点对齐闸门（RMS ≤ 15ms，单点 ≤ 40ms 即判失败）
+        run: python scripts/check_align.py -m tests/click.wav -v tests/out.mp4 -n 1 --max-rms 15 --max-dev 40

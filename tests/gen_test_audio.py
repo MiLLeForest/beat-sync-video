@@ -32,13 +32,11 @@ while t0 < dur - 0.1:
 
 y = y / (np.abs(y).max() + 1e-9) * 0.9
 pcm = (y * 32767).astype(np.int16)
-try:
-    from scipy.io import wavfile  # noqa: F401
-except Exception:
-    import wave
-    with wave.open(out, "wb") as f:
-        f.setnchannels(1)
-        f.setsampwidth(2)
-        f.setframerate(sr)
-        f.writeframes(pcm.tobytes())
+# 只用标准库写 16bit PCM：不依赖 scipy，且不会因为“装了 scipy 反而跳过写入”
+import wave
+with wave.open(out, "wb") as f:
+    f.setnchannels(1)
+    f.setsampwidth(2)
+    f.setframerate(sr)
+    f.writeframes(pcm.tobytes())
 print(f"{out}: {bpm} BPM, {dur}s")
