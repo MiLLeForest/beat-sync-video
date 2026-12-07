@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+_cache/
+*.ffmpeg.log
+tests/*.wav
+tests/*.mp4
+out/
