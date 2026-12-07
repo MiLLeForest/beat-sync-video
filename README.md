@@ -1,5 +1,7 @@
 # Beat-cut Video · 音乐鼓点自动卡点 + 镜内变速
 
+[![节拍对齐回归](https://github.com/MiLLeForest/beat-cut/actions/workflows/ci.yml/badge.svg)](https://github.com/MiLLeForest/beat-cut/actions/workflows/ci.yml)
+
 把**任意音乐**和**任意一批视频素材**自动剪成卡点视频：切点落在真实的底鼓上，每个分镜内部再做一次「快 → 正常 → 快」的变速，而且**变速后刚好还是这一拍的长度**。
 
 纯本地运行，只要 `python3 + numpy + ffmpeg`，不消耗任何云服务额度。
@@ -24,8 +26,9 @@
 
 实测（逐帧差分核对）：
 
-- 真实曲目 24s / 130.8 BPM：50 个切点偏差 **-17 ~ +16ms**，RMS 9.6ms
-- 合成 120 BPM 测试曲：偏差 **±2ms**，RMS 0.9ms
+- 真实曲目 24s / 130.8 BPM：50 个切点，绝大多数落在 **-17 ~ +16ms**，均值 +2.9ms
+- 合成 120 BPM 测试曲：偏差 **±2ms**，RMS 0.9ms、最大 1.8ms
+- 同一个真实曲目成片里，有 1 个切点判不了（那个镜头画面几乎静止，±6 帧窗口里找不到鲜明边界）——严格校验器会把它标成“无法判定”，而不是报成一个 200ms 的偏差
 
 ## 快速开始
 
@@ -39,8 +42,22 @@ python scripts/beat_sync.py analyze -m music.mp3
 python scripts/beat_sync.py build -m music.mp3 -c ./clips -o out.mp4 \
     --beats-per-cut 1 --size 1280x720 --fps 30 --curve whip
 
-# 3) 验收切点精度
-python scripts/beat_sync.py check -m music.mp3 -o out.mp4 --beats-per-cut 1
+# 3) 验收切点精度（严格版，可当闸门）
+python scripts/check_align.py -m music.mp3 -v out.mp4 -n 1 --max-rms 15 --max-dev 40
+```
+
+`check` 只是打印偏差，`check_align.py` 会给出退出码：超标时返回 1，可以直接接进 CI 或批量流水线。它还会把「那个镜头画面太平、根本判断不了」的切点单独标出来，而不是硬算成一个 200ms 的假偏差。
+
+仓库自带的 GitHub Actions 就是这么跑的：每次 push 都会用纯 lavfi 造的测试音轨和测试素材跑一遍构建 + 对齐闸门，不依赖任何版权素材。
+
+## 目录结构
+
+```
+scripts/beat_sync.py    主程序：analyze / build / check
+scripts/check_align.py  严格对齐校验（可断言、可做 CI 闸门）
+tests/gen_test_audio.py 造任意 BPM 的测试音轨
+SKILL.md                可直接安装的 Agent skill 定义
+.github/workflows/ci.yml 每次 push 自动跑一遍构建 + 对齐闸门
 ```
 
 ## 工作方式

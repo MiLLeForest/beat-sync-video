@@ -55,11 +55,17 @@ python scripts/beat_sync.py build -m music.mp3 -c ./clips -o out.mp4 \
 ### 4. 验收对齐精度（必须做）
 
 ```bash
+# 快速看一眼
 python scripts/beat_sync.py check -m music.mp3 -o out.mp4 --beats-per-cut 1
+
+# 严格验收 / 批量流水线：超标返回非零退出码
+python scripts/check_align.py -m music.mp3 -v out.mp4 -n 1 --max-rms 15 --max-dev 40
 ```
 
 逐帧差分找出真实切点，再与鼓点比对。健康值：偏差 RMS < 20ms、最大 < 两帧。
 若偏差持续正向或负向偏移 → 调 `--offset`（如 `--offset -0.05`）重渲。
+
+`check_align.py` 会把贴边命中、非局部峰、帧差过弱的切点判为“无法判定”并跳过，不会把它们算成几百毫秒的假偏差——报告里“参与判定 M 个 / 跳过 N 个”要看一眼，跳过过半说明素材画面太单一，应换素材而不是调参数。
 
 ### 5. 交付
 
@@ -99,6 +105,7 @@ python scripts/beat_sync.py check -m music.mp3 -o out.mp4 --beats-per-cut 1
 | 一拍里换两镜（镜内跨场景） | 素材本身是混剪。默认已做场景切分，别关 `--no-split`；把 `--scene-th` 调到 8–12 |
 | 镜头太少/总是重复 | 素材不够，加素材，或加大 `--beats-per-cut` 到 2 |
 | 所有镜头都被当黑场剔除 | 放宽 `--min-luma 20 --min-detail 5` |
+| 校验报告“跳过”过多 | 素材画面太单一（纯色/静止/极缓慢），换有明确视觉变化的素材 |
 | 编码失败 | 看 `out.ffmpeg.log` 末尾；常见是路径含空格/引号、磁盘满、素材损坏 |
 | 速度看不出变化 | `--peak` 提到 2.2–2.5，`--curve whip`，并把 `--blur` 提到 0.6 |
 
