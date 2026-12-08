@@ -1,6 +1,8 @@
-# Beat-cut Video · 音乐鼓点自动卡点 + 镜内变速
+# Beat Sync Video · 音乐鼓点自动卡点 + 镜内变速
 
-[![节拍对齐回归](https://github.com/MiLLeForest/beat-cut/actions/workflows/ci.yml/badge.svg)](https://github.com/MiLLeForest/beat-cut/actions/workflows/ci.yml)
+> 本仓库原名 `beat-cut`，为避免与商业产品 BeatCut 混淆已改名为 `beat-sync-video`；旧链接由 GitHub 自动跳转。
+
+[![节拍对齐回归](https://github.com/MiLLeForest/beat-sync-video/actions/workflows/ci.yml/badge.svg)](https://github.com/MiLLeForest/beat-sync-video/actions/workflows/ci.yml)
 
 ![demo](docs/demo.gif)
 
@@ -16,7 +18,7 @@
 
 ## What is this? · 这是什么
 
-**English.** `beat-cut` is a command-line beat-synced video editor. Feed it any song and any pile of clips: it detects the actual **kick-drum hits**, cuts a shot on **every hit**, then gives each shot an in-shot **speed ramp (fast → normal → fast)** that still ends **exactly on the beat** — the ramp is normalised so ∫v(t)dt equals the beat length, so the cut never drifts. No GPU, no paid API, no cloud: just `numpy` + `ffmpeg`.
+**English.** `beat-sync-video` is a command-line beat-synced video editor. Feed it any song and any pile of clips: it detects the actual **kick-drum hits**, cuts a shot on **every hit**, then gives each shot an in-shot **speed ramp (fast → normal → fast)** that still ends **exactly on the beat** — the ramp is normalised so ∫v(t)dt equals the beat length, so the cut never drifts. No GPU, no paid API, no cloud: just `numpy` + `ffmpeg`.
 
 **中文一句话.** 给它一首歌和一堆素材，它会在每个真实的底鼓上切一刀，每一镜内部再做「快 → 正常 → 快」的变速；变完速仍然精确等于这一拍的长度。
 
