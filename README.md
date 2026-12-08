@@ -2,6 +2,10 @@
 
 [![节拍对齐回归](https://github.com/MiLLeForest/beat-cut/actions/workflows/ci.yml/badge.svg)](https://github.com/MiLLeForest/beat-cut/actions/workflows/ci.yml)
 
+![demo](docs/demo.gif)
+
+*↑ 50 镜成片里截的 3 秒（真实曲目 130.8 BPM，一拍一镜，镜内「快→正常→快」；GIF 无声，音轨在成片里）*
+
 把**任意音乐**和**任意一批视频素材**自动剪成卡点视频：切点落在真实的底鼓上，每个分镜内部再做一次「快 → 正常 → 快」的变速，而且**变速后刚好还是这一拍的长度**。
 
 纯本地运行，只要 `python3 + numpy + ffmpeg`，不消耗任何云服务额度。
@@ -73,6 +77,7 @@ python scripts/check_align.py -m music.mp3 -v out.mp4 -n 1 --max-rms 15 --max-de
 scripts/beat_sync.py     主程序：analyze / build / check
 scripts/check_align.py   严格对齐校验（可断言、可做 CI 闸门）
 tests/gen_test_audio.py  造任意 BPM 的测试音轨
+docs/demo.gif            3 秒效果预览（README 顶部引用）
 SKILL.md                 可直接安装的 Agent skill 定义
 .github/workflows/ci.yml 每次 push 自动跑一遍构建 + 对齐闸门
 ```
@@ -100,6 +105,7 @@ SKILL.md                 可直接安装的 Agent skill 定义
 - 变速是「最近帧重采样」的跳帧，快速段靠 `--blur` 混帧伪造运动模糊；不做光流插帧。
 - 硬切，没有转场特效。
 - 只按鼓点切，不识别段落结构；想在 drop 处加密，可分两段不同密度渲染再拼。
+- `docs/demo.gif` 为番剧切片拼成的演示，仅用于展示工具效果，勿商用。
 
 ## License
 
