@@ -10,6 +10,23 @@
 音乐鼓点 ──► 槽位（每 N 击一刀）──► 素材场景切成镜头 ──► 每镜变速填满槽位 ──► 一次编码出片
 ```
 
+## What is this? · 这是什么
+
+**English.** `beat-cut` is a command-line beat-synced video editor. Feed it any song and any pile of clips: it detects the actual **kick-drum hits**, cuts a shot on **every hit**, then gives each shot an in-shot **speed ramp (fast → normal → fast)** that still ends **exactly on the beat** — the ramp is normalised so ∫v(t)dt equals the beat length, so the cut never drifts. No GPU, no paid API, no cloud: just `numpy` + `ffmpeg`.
+
+**中文一句话.** 给它一首歌和一堆素材，它会在每个真实的底鼓上切一刀，每一镜内部再做「快 → 正常 → 快」的变速；变完速仍然精确等于这一拍的长度。
+
+**它不做什么.** 不做转场特效、不做光流插帧、不识别段落结构（drop 处想加密就分两段不同密度渲染再拼）。
+
+## 为什么不用剪映 / CapCut 的“自动踩点”
+
+| | 剪映 / CapCut 自动踩点 | 本项目 |
+| --- | --- | --- |
+| 切点依据 | 频谱能量峰，镲片/军鼓也会算进去 | 只认 30–160Hz 的低频冲击（就是底鼓） |
+| 变速 | 手动加“曲线变速”，时长会变 | 每镜自动变速，且 ∫v(t)dt ≡ 槽长，切点不动 |
+| 批量 | 一条一条手点 | 一个命令渲完整片，可脚本化、可流水线 |
+| 可验收 | 靠眼睛听感 | `check_align.py` 给出毫秒级偏差与退出码 |
+
 ## 为什么切得准
 
 | 常见做法 | 问题 |
@@ -28,7 +45,7 @@
 
 - 真实曲目 24s / 130.8 BPM：50 个切点，绝大多数落在 **-17 ~ +16ms**，均值 +2.9ms
 - 合成 120 BPM 测试曲：偏差 **±2ms**，RMS 0.9ms、最大 1.8ms
-- 同一个真实曲目成片里，有 1 个切点判不了（那个镜头画面几乎静止，±6 帧窗口里找不到鲜明边界）——严格校验器会把它标成“无法判定”，而不是报成一个 200ms 的偏差
+- 同一个真实曲目成片里，有 1 个切点判不了（那个镜头画面几乎静止，±6 帧窗口内找不到鲜明边界）——严格校验器会把它标成“无法判定”，而不是报成一个 200ms 的偏差
 
 ## 快速开始
 
@@ -53,10 +70,10 @@ python scripts/check_align.py -m music.mp3 -v out.mp4 -n 1 --max-rms 15 --max-de
 ## 目录结构
 
 ```
-scripts/beat_sync.py    主程序：analyze / build / check
-scripts/check_align.py  严格对齐校验（可断言、可做 CI 闸门）
-tests/gen_test_audio.py 造任意 BPM 的测试音轨
-SKILL.md                可直接安装的 Agent skill 定义
+scripts/beat_sync.py     主程序：analyze / build / check
+scripts/check_align.py   严格对齐校验（可断言、可做 CI 闸门）
+tests/gen_test_audio.py  造任意 BPM 的测试音轨
+SKILL.md                 可直接安装的 Agent skill 定义
 .github/workflows/ci.yml 每次 push 自动跑一遍构建 + 对齐闸门
 ```
 
